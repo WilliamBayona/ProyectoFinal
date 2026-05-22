@@ -22,6 +22,10 @@ const GameState = {
   // La sala pasa a su versión "ensangrentada" tras la primera muerte
   salaBloodied: false,
 
+  // Rechazos consecutivos: con 2+ alborota a los doppelgangers y la ventana se vuelve mortal.
+  // Solo se reinicia al dejar entrar a alguien; persiste entre noches.
+  consecutiveRejections: 0,
+
   reset() {
     this.night = 1;
     this.inside = [];
@@ -30,6 +34,7 @@ const GameState = {
     this.visitorsHandled = 0;
     this.canSleep = false;
     this.salaBloodied = false;
+    this.consecutiveRejections = 0;
   },
 
   prepareNight() {

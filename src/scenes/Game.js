@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import GameState from '../systems/GameState.js';
 import NotificationSystem from '../systems/NotificationSystem.js';
 import { SALA_EVENTS } from '../data/events.js';
+import { CHARACTERS } from '../data/characters.js';
+import { playScreamer } from '../systems/screamer.js';
 
 const LOC = { ENTRADA: 'entrada', SALA: 'sala', ESCALERAS: 'escaleras', CUARTO: 'cuarto', VENTANA: 'ventana' };
 // El Cuarto queda fuera del ciclo de flechas: se accede subiendo desde las Escaleras
@@ -269,6 +271,7 @@ export default class Game extends Phaser.Scene {
     const added = GameState.addPerson(visitor);
     GameState.pendingVisitor = null;
     GameState.visitorsHandled++;
+    GameState.consecutiveRejections = 0; // admitir a alguien calma a los doppelgangers
     this.doorOpened = false;
 
     this.bg.setTexture('bg_puerta_cerrada');
@@ -287,6 +290,7 @@ export default class Game extends Phaser.Scene {
 
     GameState.pendingVisitor = null;
     GameState.visitorsHandled++;
+    GameState.consecutiveRejections++;
     this.doorOpened = false;
 
     this.bg.setTexture('bg_puerta_cerrada');
@@ -305,6 +309,13 @@ export default class Game extends Phaser.Scene {
 
     this.time.delayedCall(3000, () => {
       this.locUI.removeAll(true);
+      // Con 2+ rechazos seguidos, los doppelgangers afuera se alborotan
+      if (GameState.consecutiveRejections >= 2) {
+        this.showFloatingMsg(
+          'Los doppelgangers afuera se están alborotando.\nAsomarte a la ventana ahora es peligroso.',
+          '#cc6644',
+        );
+      }
       this.checkNightProgress();
     });
   }
@@ -559,6 +570,15 @@ export default class Game extends Phaser.Scene {
     this.ventanaTimer = this.time.delayedCall(delay, () => {
       if (this.currentLocation !== LOC.VENTANA) return;
 
+      // Doppelgangers alborotados (2+ rechazos seguidos): el susto puede ser un screamer mortal
+      if (GameState.consecutiveRejections >= 2 && Math.random() < 0.45) {
+        this.ventanaTimer = null;
+        this.stopVoice();
+        const char = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+        playScreamer(this, char);
+        return;
+      }
+
       const variant = Math.random() < 0.5 ? 'bg_ventana_bicho' : 'bg_ventana_cucha';
       if (this.textures.exists(variant)) this.bg.setTexture(variant);
 
@@ -690,12 +710,10 @@ export default class Game extends Phaser.Scene {
   }
 
   checkGameOver() {
-    const result = GameState.checkGameOver();
-    if (!result) return;
-    this.cameras.main.fadeOut(700, 0, 0, 0);
-    this.cameras.main.once('camerafadeoutcomplete', () =>
-      this.scene.start('Ending', { reason: result }),
-    );
+    // Toda derrota se presenta como screamer antes de la pantalla final
+    if (!GameState.checkGameOver()) return;
+    this.stopVoice();
+    playScreamer(this);
   }
 
   // ─── Helpers ─────────────────────────────────────────────────────────────────
