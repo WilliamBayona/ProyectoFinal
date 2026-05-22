@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Night Shift</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- VT323: fuente pixel art de Google Fonts, ideal para UIs de terror -->
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+    /* image-rendering: pixelated evita el blur al escalar el canvas */
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    /* Forzar precarga de la fuente antes de que Phaser la use */
+    body::before { content: '.'; font-family: 'VT323'; position: absolute; opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

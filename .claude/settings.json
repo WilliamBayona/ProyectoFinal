@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\ASUS\\\\OneDrive - Universidad de los andes\\\\College\\\\11. Eleventh Semester Stuff\\\\Alfabetismo Web\\\\ProyectoFinal\" -Recurse -Depth 3)",
+      "Bash(Select-Object FullName, Length)",
+      "Bash(Format-Table -AutoSize)"
+    ]
+  }
+}
